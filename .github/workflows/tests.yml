@@ -37,13 +37,6 @@ jobs:
       - name: Run unit tests
         run: ./gradlew :PercentagesWithAnimationCompose:testDebugUnitTest
 
-      - name: Upload unit test report
-        if: failure()   # only when something failed, so you can see why
-        uses: actions/upload-artifact@v7
-        with:
-          name: unit-test-report
-          path: PercentagesWithAnimationCompose/build/reports/tests/
-
   ui-tests:
     name: UI tests
     runs-on: ubuntu-latest
@@ -78,10 +71,3 @@ jobs:
           target: google_apis
           arch: x86_64
           script: ./gradlew :PercentagesWithAnimationCompose:connectedDebugAndroidTest
-
-      - name: Upload UI test report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: ui-test-report
-          path: PercentagesWithAnimationCompose/build/reports/androidTests/
