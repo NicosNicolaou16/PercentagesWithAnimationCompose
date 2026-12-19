@@ -1,8 +1,8 @@
 package com.nicos.percentageswithanimationcompose
 
 import androidx.annotation.FloatRange
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -10,10 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -24,7 +21,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.Dp.Companion.Infinity
 import androidx.compose.ui.unit.dp
 import com.nicos.percentageswithanimationcompose.utils.percentageTextFormatter.formatPercentageText
 
@@ -41,7 +37,7 @@ import com.nicos.percentageswithanimationcompose.utils.percentageTextFormatter.f
  * @param showPercentageSymbol - Shows the value as a percentage of maxPercentage with a % sign, default value is false
  * */
 @Composable
-fun CircularPercentage(
+public fun CircularPercentage(
     @FloatRange(
         from = 0.0,
         to = Float.MAX_VALUE.toDouble()
@@ -67,20 +63,29 @@ fun CircularPercentage(
     assert(circularSize >= 0.dp) { "Circular size must be greater than or equal to 0" }
 
     val modifier = Modifier
-    var percentage by remember { mutableFloatStateOf(0F) }
-    var actualPercentage by remember { mutableFloatStateOf(0F) }
-    val progressAnimation by animateFloatAsState(
-        targetValue = if (percentage != Infinity.value && !percentage.isNaN()) percentage else 0F,
-        animationSpec = tween(
-            durationMillis = percentageAnimationDuration,
-            easing = FastOutSlowInEasing
-        ),
-        label = "CircularPercentage",
-    )
+    // The value to animate to: clamped, and 0 when maxPercentage is 0 (no division by zero)
+    val target = if (maxPercentage > 0f) currentPercentage.coerceIn(0f, maxPercentage) else 0f
+
+    // Starts at 0, so the ring still animates in when it first appears
+    val animatedPercentage = remember { Animatable(0f) }
+
+    // Runs whenever the target changes (currentPercentage or maxPercentage)
+    LaunchedEffect(target) {
+        animatedPercentage.animateTo(
+            targetValue = target,
+            animationSpec = tween(
+                durationMillis = percentageAnimationDuration,
+                easing = FastOutSlowInEasing
+            ),
+        )
+    }
 
     Box(contentAlignment = Alignment.Center) {
         Canvas(modifier = modifier.size(circularSize)) {
-            actualPercentage = (progressAnimation / 360) * maxPercentage
+            // Only reads state; the sweep comes from the same value as the text
+            val sweepAngle =
+                if (maxPercentage > 0f) animatedPercentage.value / maxPercentage * 360f else 0f
+
             drawCircle(
                 color = circularPercentageBackgroundColor,
                 style = Stroke(width = circularStrokeBackgroundWidth.dp.toPx()),
@@ -91,28 +96,22 @@ fun CircularPercentage(
             drawArc(
                 color = circularPercentageColor,
                 startAngle = -90f,
-                sweepAngle = progressAnimation,
+                sweepAngle = sweepAngle,
                 useCenter = false,
                 style = Stroke(width = circularStrokeWidth.dp.toPx()),
                 size = Size(size.width, size.height),
                 topLeft = Offset(0f, 0f)
             )
         }
+        // Same value as the arc, in the same frame
         Text(
             text = formatPercentageText(
-                currentPercentage = actualPercentage,
+                currentPercentage = animatedPercentage.value,
                 maxPercentage = maxPercentage,
                 showPercentageSymbol = showPercentageSymbol
             ),
             style = centerTextStyle,
         )
-    }
-    LaunchedEffect(key1 = currentPercentage, key2 = maxPercentage) {
-        if (maxPercentage > 0) {
-            percentage = (currentPercentage * 360) / maxPercentage
-        } else {
-            percentage = 0f
-        }
     }
 }
 

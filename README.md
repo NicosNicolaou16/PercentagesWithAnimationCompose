@@ -1,6 +1,6 @@
 # Percentages with Animation Compose
 
-[![](https://jitpack.io/v/NicosNicolaou16/PercentagesWithAnimationCompose.svg)](https://jitpack.io/#NicosNicolaou16/PercentagesWithAnimationCompose)
+[![](https://jitpack.io/v/NicosNicolaou16/PercentagesWithAnimationCompose.svg)](https://jitpack.io/#NicosNicolaou16/PercentagesWithAnimationCompose) [![Tests](https://github.com/NicosNicolaou16/PercentagesWithAnimationCompose/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/NicosNicolaou16/PercentagesWithAnimationCompose/actions/workflows/tests.yml)
 
 [![Linktree](https://img.shields.io/badge/linktree-1de9b6?style=for-the-badge&logo=linktree&logoColor=white)](https://linktr.ee/nicos_nicolaou)
 [![Static Badge](https://img.shields.io/badge/Site-blue?style=for-the-badge&label=Web)](https://nicosnicolaou16.github.io/)
@@ -52,10 +52,11 @@ This library offers a set of beautifully animated and highly customizable progre
 
 *   **JDK Version**: `17`
 *   **Target SDK**: `37`
+*   **Compile SDK**: `37.1` (required by Compose 1.13)
 *   **Minimum SDK**: `27`
-*   **Kotlin Version**: `2.4.21`
-*   **AGP Version**: `9.5.1`
-*   **Gradle Version**: `9.9.1`
+*   **Kotlin Version**: `2.5.0`
+*   **AGP Version**: `9.5.3`
+*   **Gradle Version**: `9.9.4`
 *   **Build Tool Version**: `37.0.0`
 
 ---
@@ -78,7 +79,7 @@ To get started, add the JitPack repository to your `settings.gradle.kts` file.
 ### Groovy
 
 ```Groovy
-implementation 'com.github.NicosNicolaou16:PercentagesWithAnimationCompose:1.4.3'
+implementation 'com.github.NicosNicolaou16:PercentagesWithAnimationCompose:1.4.4'
 ```
 
 ```Groovy
@@ -92,7 +93,7 @@ allprojects {
 ### Kotlin DSL
 
 ```Kotlin
-implementation("com.github.NicosNicolaou16:PercentagesWithAnimationCompose:1.4.3")
+implementation("com.github.NicosNicolaou16:PercentagesWithAnimationCompose:1.4.4")
 ```
 
 ```Kotlin
@@ -110,7 +111,7 @@ dependencyResolutionManagement {
 ```toml
 [versions]
 # other versions here...
-percentagesWithAnimationComposeVersion = "1.4.3"
+percentagesWithAnimationComposeVersion = "1.4.4"
 
 [libraries]
 # other libraries here...

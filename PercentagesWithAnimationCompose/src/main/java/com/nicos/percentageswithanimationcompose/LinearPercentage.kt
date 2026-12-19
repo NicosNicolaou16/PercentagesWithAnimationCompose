@@ -1,8 +1,8 @@
 package com.nicos.percentageswithanimationcompose
 
 import androidx.annotation.FloatRange
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -11,26 +11,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp.Companion.Infinity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nicos.percentageswithanimationcompose.enums.LeftAndRightText
@@ -58,7 +50,7 @@ import com.nicos.percentageswithanimationcompose.utils.percentageTextFormatter.f
  * @param showPercentageSymbol - Shows the value as a percentage of maxPercentage with a % sign, default value is false
  * */
 @Composable
-fun LinearPercentage(
+public fun LinearPercentage(
     @FloatRange(
         from = 0.0,
         to = Float.MAX_VALUE.toDouble()
@@ -93,27 +85,27 @@ fun LinearPercentage(
     assert(maxPercentage >= currentPercentage) { "Maximum value must be greater than or equal to current value" }
 
     val modifier = Modifier
-    var percentage by remember { mutableFloatStateOf(0F) }
-    var actualProgress by remember { mutableFloatStateOf(0F) }
-    val density = LocalDensity.current
-    var maxWidth by remember { mutableStateOf(0.dp) }
-    val progressAnimation by animateFloatAsState(
-        targetValue = if (percentage != Infinity.value && !percentage.isNaN()) percentage else 0F,
-        animationSpec = tween(
-            durationMillis = percentageAnimationDuration,
-            easing = FastOutSlowInEasing
-        ),
-        label = "LinearPercentageBar",
-    )
-    val actualProgressAnimation by animateFloatAsState(
-        targetValue = if (actualProgress != Infinity.value && !actualProgress.isNaN()) actualProgress else 0F,
-        animationSpec = tween(
-            durationMillis = percentageAnimationDuration,
-            easing = FastOutSlowInEasing
-        ),
-        label = "LinearPercentage",
-    )
-    val fraction = if (maxPercentage > 0f) actualProgressAnimation / maxPercentage else 0f
+
+    // The value to animate to: clamped, and 0 when maxPercentage is 0 (no division by zero)
+    val target = if (maxPercentage > 0f) currentPercentage.coerceIn(0f, maxPercentage) else 0f
+
+    // One animation for the bar and the texts; starts at 0, so the bar still animates in when it first appears
+    val animatedPercentage = remember { Animatable(0f) }
+
+    // Runs whenever the target changes (currentPercentage or maxPercentage)
+    LaunchedEffect(target) {
+        animatedPercentage.animateTo(
+            targetValue = target,
+            animationSpec = tween(
+                durationMillis = percentageAnimationDuration,
+                easing = FastOutSlowInEasing
+            ),
+        )
+    }
+
+    // 0..1: how full the bar is; drives the bar width and the inner label threshold
+    val fraction = if (maxPercentage > 0f) animatedPercentage.value / maxPercentage else 0f
+
     Row(
         modifier = modifier
             .height(heightPercentageBackground.dp)
@@ -124,7 +116,7 @@ fun LinearPercentage(
         if (leftAndRightText == LeftAndRightText.LEFT_ONLY || leftAndRightText == LeftAndRightText.BOTH)
             LeftText(
                 modifier = modifier,
-                actualProgressAnimation = actualProgressAnimation,
+                actualProgressAnimation = animatedPercentage.value,
                 maxPercentage = maxPercentage,
                 showPercentageSymbol = showPercentageSymbol,
                 startTextEndPadding = startTextEndPadding,
@@ -134,22 +126,19 @@ fun LinearPercentage(
          * Main Functionality - Linear Percentage
          * */
         Box(modifier = modifier.weight(1f)) {
+            // Track: no measuring needed; the bar sizes itself as a fraction of it
             Box(
                 modifier = modifier
                     .height(heightPercentageBackground.dp)
                     .fillMaxWidth()
                     .clip(shape = RoundedCornerShape(roundedCornerShapeValue.dp))
-                    .background(colorPercentageBackground)
-                    .onGloballyPositioned {
-                        maxWidth = with(density) {
-                            it.size.width.toDp()
-                        }
-                    },
+                    .background(colorPercentageBackground),
                 contentAlignment = Alignment.Center
             ) {
+                // Bar: a fraction of the track's width, so it follows size changes in the same frame
                 Box(
                     modifier = modifier
-                        .width(progressAnimation.dp)
+                        .fillMaxWidth(fraction)
                         .height(heightPercentage.dp)
                         .align(Alignment.CenterStart)
                         .background(colorPercentage)
@@ -158,12 +147,12 @@ fun LinearPercentage(
                         Text(
                             text = if (showPercentageSymbol) {
                                 formatPercentageText(
-                                    currentPercentage = actualProgressAnimation,
+                                    currentPercentage = animatedPercentage.value,
                                     maxPercentage = maxPercentage,
                                     showPercentageSymbol = true
                                 )
                             } else {
-                                "${actualProgressAnimation.toInt()}/${maxPercentage.toInt()}"
+                                "${animatedPercentage.value.toInt()}/${maxPercentage.toInt()}"
                             },
                             modifier = Modifier
                                 .padding(end = innerTextEndPadding.dp)
@@ -177,15 +166,6 @@ fun LinearPercentage(
         }
         if (leftAndRightText == LeftAndRightText.RIGHT_ONLY || leftAndRightText == LeftAndRightText.BOTH)
             RightText(modifier, maxPercentage, endTextStartPadding, endTextStyle)
-    }
-    LaunchedEffect(key1 = currentPercentage, key2 = maxPercentage, key3 = maxWidth) {
-        if (maxPercentage > 0 && maxWidth.value.toInt() > 0) {
-            percentage = (currentPercentage * maxWidth.value.toInt()) / maxPercentage
-            actualProgress = percentage * maxPercentage / maxWidth.value.toInt()
-        } else {
-            percentage = 0f
-            actualProgress = 0f
-        }
     }
 }
 

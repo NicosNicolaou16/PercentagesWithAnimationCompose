@@ -9,6 +9,7 @@ plugins {
 android {
     namespace = "com.nicos.percentageswithanimationcompose"
     compileSdk = 37
+    compileSdkMinor = 1
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
@@ -34,6 +35,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlin {
+        explicitApi()
         compilerOptions {
             languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4
             jvmTarget = JvmTarget.fromTarget("17")
@@ -70,10 +72,12 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     // Unit Test
+    implementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     debugImplementation(libs.ui.tooling)
+    androidTestImplementation(libs.androidx.ui.test.manifest)
 }
 
 publishing {
@@ -81,7 +85,7 @@ publishing {
         register<MavenPublication>("release") {
             groupId = "com.github.NicosNicolaou16"
             artifactId = "PercentagesWithAnimationCompose"
-            version = "1.4.3"
+            version = "1.4.4"
             afterEvaluate {
                 from(components["release"])
             }
