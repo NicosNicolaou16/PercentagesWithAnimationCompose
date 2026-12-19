@@ -1,6 +1,7 @@
 package com.nicos.percentageswithanimationcompose
 
 import androidx.annotation.FloatRange
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -62,25 +63,31 @@ fun GradientCirclePercentage(
     assert(listOfColors.size >= 2) { "listOfColors must contain at least two colors, was ${listOfColors.size}" }
 
     val modifier = Modifier
-    var percentage by remember { mutableFloatStateOf(0F) }
-    var actualPercentage by remember { mutableFloatStateOf(0F) }
-    val progressAnimation by animateFloatAsState(
-        targetValue = if (percentage != Infinity.value && !percentage.isNaN()) percentage else 0F,
-        animationSpec = tween(
-            durationMillis = percentageAnimationDuration,
-            easing = FastOutSlowInEasing
-        ),
-        label = "GradientCirclePercentage",
-    )
+    // The value to animate to: clamped, and 0 when maxPercentage is 0 (no division by zero)
+    val target = if (maxPercentage > 0f) currentPercentage.coerceIn(0f, maxPercentage) else 0f
+
+    // Starts at 0, so the circle still fills in when it first appears
+    val animatedPercentage = remember { Animatable(0f) }
+
+    // Runs whenever the target changes (currentPercentage or maxPercentage)
+    LaunchedEffect(target) {
+        animatedPercentage.animateTo(
+            targetValue = target,
+            animationSpec = tween(
+                durationMillis = percentageAnimationDuration,
+                easing = FastOutSlowInEasing
+            ),
+        )
+    }
+
     Box(
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = modifier.size(circularSize)) {
-            actualPercentage =
-                (progressAnimation / 360) * maxPercentage // still drives the text; goes away with #17
-            // progressAnimation is 0..360, so this is the exact fill for this frame: no lag, no rounding
-            val fraction = progressAnimation / 360f
-            // Fill from the bottom up by flipping the gradient, instead of rotating the whole layout
+            // Only reads state; the fill (0..1) comes from the same value as the text
+            val fraction =
+                if (maxPercentage > 0f) animatedPercentage.value / maxPercentage else 0f
+            // Fill from the bottom up by flipping the gradient
             val gradientShader = Brush.linearGradient(
                 colors = listOfColors,
                 start = Offset(
@@ -101,21 +108,15 @@ fun GradientCirclePercentage(
         Box(
             contentAlignment = Alignment.Center
         ) {
+            // Same value as the fill, in the same frame
             Text(
                 text = formatPercentageText(
-                    actualPercentage,
+                    currentPercentage = animatedPercentage.value,
                     maxPercentage = maxPercentage,
                     showPercentageSymbol = showPercentageSymbol
                 ),
                 style = centerTextStyle,
             )
-        }
-    }
-    LaunchedEffect(key1 = currentPercentage, key2 = maxPercentage) {
-        if (maxPercentage > 0) {
-            percentage = (currentPercentage * 360) / maxPercentage
-        } else {
-            percentage = 0f
         }
     }
 }
