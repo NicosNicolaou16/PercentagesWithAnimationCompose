@@ -3,7 +3,7 @@ package com.nicos.percentageswithanimationcompose.enums
 /**
  * Enum for left and right text
  * */
-enum class LeftAndRightText {
+public enum class LeftAndRightText {
     /**
      * Show Left text Only
      * */
