@@ -9,6 +9,7 @@ plugins {
 android {
     namespace = "com.nicos.percentageswithanimationcompose"
     compileSdk = 37
+    compileSdkMinor = 1
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
