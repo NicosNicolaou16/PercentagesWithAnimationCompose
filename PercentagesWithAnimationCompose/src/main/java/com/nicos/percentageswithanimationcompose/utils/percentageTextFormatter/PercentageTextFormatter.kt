@@ -15,6 +15,6 @@ internal fun formatPercentageText(
     // Without the symbol, keep the old behavior: the raw value, truncated
     if (!showPercentageSymbol) return currentPercentage.toInt().toString()
     // With the symbol, show the true share of max, so 100 of 200 reads "50%"
-    val percent = if (maxPercentage > 0f) currentPercentage / maxPercentage * 100f else 0f
+    val percent = if (maxPercentage > 0f) currentPercentage * 100f / maxPercentage else 0f
     return "${percent.toInt()}%"
 }
