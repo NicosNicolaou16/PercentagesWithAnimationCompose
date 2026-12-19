@@ -34,6 +34,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlin {
+        explicitApi()
         compilerOptions {
             languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4
             jvmTarget = JvmTarget.fromTarget("17")
