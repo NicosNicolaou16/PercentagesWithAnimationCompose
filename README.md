@@ -52,6 +52,7 @@ This library offers a set of beautifully animated and highly customizable progre
 
 *   **JDK Version**: `17`
 *   **Target SDK**: `37`
+*   **Compile SDK**: `37.1`
 *   **Minimum SDK**: `27`
 *   **Kotlin Version**: `2.5.0`
 *   **AGP Version**: `9.5.3`
