@@ -37,7 +37,7 @@ import com.nicos.percentageswithanimationcompose.utils.percentageTextFormatter.f
  * @param showPercentageSymbol - Shows the value as a percentage of maxPercentage with a % sign, default value is false
  * */
 @Composable
-fun CircularPercentage(
+public fun CircularPercentage(
     @FloatRange(
         from = 0.0,
         to = Float.MAX_VALUE.toDouble()
