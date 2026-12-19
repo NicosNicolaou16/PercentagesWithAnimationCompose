@@ -77,6 +77,7 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     debugImplementation(libs.ui.tooling)
+    androidTestImplementation(libs.androidx.ui.test.manifest)
 }
 
 publishing {
