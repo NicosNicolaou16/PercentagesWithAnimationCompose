@@ -82,12 +82,14 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     // Unit Test
-    implementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.junit)
+    // Compose UI tests (only in the test APK, never shipped to users)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.ui.test.junit4)
+    androidTestImplementation(libs.androidx.ui.test.manifest)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     debugImplementation(libs.ui.tooling)
-    androidTestImplementation(libs.androidx.ui.test.manifest)
 }
 
 publishing {
