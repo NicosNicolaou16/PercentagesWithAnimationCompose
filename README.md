@@ -93,7 +93,7 @@ allprojects {
 ### Kotlin DSL
 
 ```Kotlin
-implementation("com.github.NicosNicolaou16:PercentagesWithAnimationCompose:1.4.4")
+implementation("com.github.NicosNicolaou16:PercentagesWithAnimationCompose:1.4.5")
 ```
 
 ```Kotlin
