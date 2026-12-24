@@ -111,7 +111,7 @@ dependencyResolutionManagement {
 ```toml
 [versions]
 # other versions here...
-percentagesWithAnimationComposeVersion = "1.4.4"
+percentagesWithAnimationComposeVersion = "1.4.5"
 
 [libraries]
 # other libraries here...
